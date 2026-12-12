@@ -104,4 +104,4 @@ Phần triển khai, report JSON, registry, audit, test bonus, evidence và repo
 
 - README.md, CHECKPOINTS.md, RUBRIC.md và RULES.md của lab.
 - Langfuse Cookbook: Observability for Google ADK.
-- Công cụ AI đã dùng: ChatGPT/Codex để đọc hướng dẫn, kiểm tra code, phân tích test và hoàn thiện diễn giải; số liệu/report/trace là của MSSV này.
+- Công cụ AI đã dùng: ChatGPT/Codex để kiểm tra code, phân tích test; số liệu/report/trace là của MSSV này.
