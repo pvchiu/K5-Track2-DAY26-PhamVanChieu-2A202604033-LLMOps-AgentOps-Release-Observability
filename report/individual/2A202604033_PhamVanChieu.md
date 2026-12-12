@@ -21,7 +21,7 @@
 - Digest v1: `sha256:417e8368e80dc27a`.
 - Digest chỉ gồm các trường hành vi được pin: `model`, `params`, `prompt`, `tools`. Các trường mô tả như `name`, `description` và `commit_message` không làm digest đổi. Canonical JSON sắp xếp key nên digest không phụ thuộc thứ tự key.
 - Baseline v1 trên 20 ticket: score `65.0%`; category `85.0%`; priority `65.0%`; escalate `45.0%`; json valid `100%`; tool error `0%`; p95 `1082.3 ms`; cost/item `$0.000064`.
-- Field yếu nhất là `escalate` (`45.0%`). Hai trace minh họa:
+- Field yếu nhất là `escalate` (`45.0%`). Hai trace minh họa; ảnh lọc Langfuse: `submission/evidence/cp2-langfuse-filter-v1.png`.
   - T001 — trace `db18aab0c6abbf81ab90f38190613a6e`: output `escalate=true` nhưng nhãn đúng là `false`.
   - T006 — trace `056e18e34444b83848b97d3c036debc9`: output `escalate=true` nhưng nhãn đúng là `false`.
 - Sửa `v1.yaml` sau khi đăng ký sẽ làm digest thực tế khác digest trong `registry.json`; CLI từ chối chạy production vì version phải bất biến. Muốn thay đổi phải tạo bundle/version mới.
@@ -48,8 +48,8 @@
 - Latency tăng `20.0 ms` (`1.85%`), thấp hơn giới hạn ratio `1.3`; cost tăng `12.5%`, thấp hơn giới hạn ratio `2.0`. Tool error vẫn `0%` và JSON valid `100%`.
 - Release `rel-606acaad25` bị `paused` do timeout/coverage thấp; release `rel-2f41937538` đạt `PASS` và `promoted`. Hai report gate tương ứng đã được lưu trong `submission/reports/`.
 - Audit chứng minh thứ tự `paused → promoted`. Production cuối cùng là v2.
-- Trace cùng ticket T001: v1 `db18aab0c6abbf81ab90f38190613a6e`; v2 `178398e175f4f374779b24a92acde755`. v2 sửa được quyết định escalate của ticket này.
-- Ảnh PR/Actions cần được bổ sung sau khi workflow chạy trên GitHub; repo đã có workflow `.github/workflows/eval-gate.yml`.
+- Trace cùng ticket T001: v1 `db18aab0c6abbf81ab90f38190613a6e`; v2 `178398e175f4f374779b24a92acde755`. v2 sửa được quyết định escalate của ticket này. Ảnh: `submission/evidence/cp4-trace-v1-vs-v2.png`.
+- Ảnh PR/Actions: `submission/evidence/cp4-pr-green.png`; PR: https://github.com/pvchiu/K5-Track2-DAY26-PhamVanChieu-2A202604033-LLMOps-AgentOps-Release-Observability/pull/1.
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
@@ -65,12 +65,12 @@
 
 - Diff v2→v3 đổi tên tham số tool `order_id` thành `orderId`, không tương thích với tool lookup hiện tại.
 - Gate fail ở: `tool_error_rate 1.0 > 0.05`, `score_drop 0.05 > 0.02`, `p95 ratio 1.9253 > 1.3`; cost ratio `1.0` vẫn đạt.
-- Hai trace candidate: T001 `004c386739e3fc0feb2a1e5b5787c022`; T006 `76029404fa48ca043837f40979050d5b`.
+- Hai trace candidate: T001 `004c386739e3fc0feb2a1e5b5787c022`; T006 `76029404fa48ca043837f40979050d5b`. Ảnh: `submission/evidence/cp5-trace-hotfix-comparison.png`.
 - Nếu policy chỉ có ngưỡng tuyệt đối thì lỗi tool vẫn bị bắt bởi `tool_error_rate=100%`, nhưng regression score/latency cũng cần so với baseline để phát hiện suy giảm tương đối của release.
 - Rollback chỉ đổi label từ v3 về version đã đăng ký v2, nên nhanh hơn rollback code và khôi phục đúng bundle đã biết là tốt. Cần registry, version đích, reason và incident ticket.
 - Override phải giới hạn theo allow-list, bắt buộc reason + ticket, ghi audit, có thời hạn/phê duyệt và phải có hậu kiểm/rollback.
 - Phòng ngừa: giữ schema tool ổn định, thêm contract test cho tên tham số, bắt buộc eval gate trước promote và không cho override thiếu ticket.
-- Ảnh PR check đỏ cần bổ sung từ GitHub Actions; audit và report gate đã có trong repo.
+- Ảnh PR check đỏ: `submission/evidence/cp5-pr-red.png`; PR: https://github.com/pvchiu/K5-Track2-DAY26-PhamVanChieu-2A202604033-LLMOps-AgentOps-Release-Observability/pull/2.
 
 ## 7. Bonus
 
@@ -89,7 +89,7 @@
 
 - `pytest -q`: **11 passed in 0.08s**.
 - `python src/run.py status`: production là v2; audit có `paused`, `promoted`, `blocked`, `override-promoted`, `rolled-back`.
-- Code CP1–CP5 và bonus đã hoàn thiện; đã bổ sung đủ log CP3 (`cp3-gate-inconclusive.txt`, `cp3-gate-v1-temp.txt`) và log B2 (`b2-drift.txt`). Các bằng chứng còn phụ thuộc thao tác GitHub/Langfuse bên ngoài workspace là ảnh PR check xanh/đỏ, link PR và ảnh chụp Langfuse cho CP2/CP4/CP5 (nếu cần bổ sung thêm ngoài trace id).
+- Code CP1–CP5 và bonus đã hoàn thiện; log CP3, log B2 và ảnh PR xanh/đỏ đã được bổ sung.
 
 ## 9. Khó khăn và cách xử lý
 
@@ -98,7 +98,7 @@
 
 ## 10. Tự đánh giá
 
-Phần triển khai, report JSON, registry, audit, test bonus và report cá nhân đã hoàn thiện theo dữ liệu của MSSV `2A202604033`. Hai mục cần thao tác ngoài repo trước khi nộp là chụp/bổ sung ảnh GitHub Actions cho PR v2 (xanh), v3-hotfix (đỏ), và xác nhận các link trace Langfuse ở chế độ coach có thể mở được.
+Phần triển khai, report JSON, registry, audit, test bonus, evidence và report cá nhân đã hoàn thiện theo dữ liệu của MSSV `2A202604033`. Trước khi nộp, kiểm tra các ảnh/link evidence mở được và push commit cuối cùng lên `main`.
 
 ## 11. Tài liệu tham khảo
 
